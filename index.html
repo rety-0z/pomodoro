@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Zone | Your Ultimate Study Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .btn-focus:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+        .tool-content, .modal-content { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .completed span { text-decoration: line-through; color: #9ca3af; }
+        html.dark .completed span { color: #6b7280; }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #4b5563; }
+        .subtask { margin-left: 2rem; }
+        .subtask span { color: #6b7280; }
+        html.dark .subtask span { color: #9ca3af; }
+
+        .loader {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 flex items-center justify-center min-h-screen p-4 transition-colors duration-300">
+
+    <div id="app-container" class="w-full max-w-2xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl rounded-2xl shadow-2xl p-6 sm:p-8 text-center relative border border-slate-200/50 dark:border-slate-700/50">
+        <div class="absolute top-6 right-6 flex items-center gap-3">
+            <button id="dark-mode-toggle" title="Toggle Dark Mode" class="w-9 h-9 flex items-center justify-center bg-slate-100/80 dark:bg-slate-700/80 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors btn-focus">
+                <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
+                <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 14.464A1 1 0 106.465 13.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 11a1 1 0 100-2H4a1 1 0 100 2h1zM4.293 4.293a1 1 0 011.414 0l.707.707a1 1 0 11-1.414 1.414L4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+            </button>
+            <button id="settings-btn" title="Settings" class="w-9 h-9 flex items-center justify-center bg-slate-100/80 dark:bg-slate-700/80 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors btn-focus">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.532 1.532 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.532 1.532 0 01-.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>
+            </button>
+        </div>
+        
+        <header class="mb-6">
+            <h1 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-100 dark:to-slate-300">Study Zone</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-2">Your Ultimate Study Companion</p>
+        </header>
+
+        <div id="goal-container" class="my-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Daily Goal</span>
+                <span id="goal-text" class="text-sm font-medium text-slate-600 dark:text-slate-400">0 / 4 sessions</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5">
+                <div id="goal-progress" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <nav class="border-b border-slate-200 dark:border-slate-700 mb-6">
+             <div class="flex justify-center items-center -mb-px space-x-1 sm:space-x-4">
+                <button class="nav-btn active py-3 px-2 sm:px-4 text-sm sm:text-base font-medium border-b-2 border-blue-500 text-blue-600 dark:text-blue-400" data-target="pomodoro">Pomodoro</button>
+                <button class="nav-btn py-3 px-2 sm:px-4 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200" data-target="todo">To-Do List</button>
+                <button class="nav-btn py-3 px-2 sm:px-4 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200" data-target="countdown">Countdown</button>
+                <button class="nav-btn py-3 px-2 sm:px-4 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200" data-target="stopwatch">Stopwatch</button>
+                <button class="nav-btn py-3 px-2 sm:px-4 text-sm sm:text-base font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200" data-target="history">History</button>
+            </div>
+        </nav>
+        <main>
+            <section id="pomodoro" class="tool-content active">
+                <div class="flex justify-center space-x-2 mb-4">
+                    <button id="pomo-mode-pomodoro" class="pomo-mode-btn active bg-blue-500 text-white shadow-md px-4 py-2 text-sm font-medium rounded-full btn-focus">Pomodoro</button>
+                    <button id="pomo-mode-short" class="pomo-mode-btn bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 text-sm font-medium rounded-full hover:shadow-sm btn-focus">Short Break</button>
+                    <button id="pomo-mode-long" class="pomo-mode-btn bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 text-sm font-medium rounded-full hover:shadow-sm btn-focus">Long Break</button>
+                </div>
+                <div class="timer-display text-6xl sm:text-8xl font-bold my-4" id="pomodoro-display">25:00</div>
+                <div class="flex justify-center items-center space-x-4">
+                    <button id="pomodoro-start" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Start</button>
+                    <button id="pomodoro-pause" class="bg-slate-500 text-white px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Pause</button>
+                    <button id="pomodoro-reset" class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-8 py-3 rounded-lg font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 hover:shadow-md hover:-translate-y-px transform transition-all duration-200 btn-focus">Reset</button>
+                </div>
+                 <button id="plan-session-btn" class="mt-4 inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-2 rounded-full font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010-1.414l3-3a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0zm8 8a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414l3 3a1 1 0 010 1.414z" clip-rule="evenodd" /></svg>
+                    ✨ Plan My Session
+                </button>
+                <div class="mt-4 text-slate-500 dark:text-slate-400">
+                    Cycles completed: <span id="pomodoro-cycle-count" class="font-semibold">0</span>
+                </div>
+            </section>
+            
+            <section id="todo" class="tool-content hidden">
+                <div class="flex gap-3 mb-4">
+                    <input type="text" id="todo-input" placeholder="Add a new task..." class="flex-grow p-3 border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 focus:border-transparent dark:focus:border-transparent transition">
+                    <button id="add-todo-btn" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Add</button>
+                </div>
+                <ul id="todo-list" class="text-left divide-y divide-slate-200 dark:divide-slate-700 max-h-60 overflow-y-auto custom-scrollbar"></ul>
+            </section>
+
+            <section id="countdown" class="tool-content hidden">
+                 <div class="flex justify-center items-center gap-2 mb-4">
+                    <input type="number" id="cd-minutes" placeholder="MM" min="0" max="999" class="w-24 p-3 text-2xl text-center border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500">
+                    <span class="text-2xl font-semibold text-slate-400 dark:text-slate-500">:</span>
+                    <input type="number" id="cd-seconds" placeholder="SS" min="0" max="59" class="w-24 p-3 text-2xl text-center border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500">
+                </div>
+                <div class="timer-display text-6xl sm:text-8xl font-bold my-4" id="countdown-display">00:00</div>
+                <div class="flex justify-center space-x-4">
+                    <button id="countdown-start" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Start</button>
+                    <button id="countdown-pause" class="bg-slate-500 text-white px-8 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Pause</button>
+                    <button id="countdown-reset" class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-8 py-3 rounded-lg font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 hover:shadow-md hover:-translate-y-px transform transition-all duration-200 btn-focus">Reset</button>
+                </div>
+            </section>
+
+            <section id="stopwatch" class="tool-content hidden">
+                <div class="timer-display text-5xl sm:text-7xl font-bold my-4 tracking-wider font-mono" id="stopwatch-display">00:00:00</div>
+                 <div class="flex justify-center space-x-4">
+                    <button id="stopwatch-start" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Start</button>
+                    <button id="stopwatch-lap" class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Lap</button>
+                    <button id="stopwatch-stop" class="bg-slate-500 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Stop</button>
+                    <button id="stopwatch-reset" class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-6 py-3 rounded-lg font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 hover:shadow-md hover:-translate-y-px transform transition-all duration-200 btn-focus">Reset</button>
+                </div>
+                <ul id="lap-list" class="text-left mt-4 max-h-40 overflow-y-auto custom-scrollbar divide-y divide-slate-200 dark:divide-slate-700 pr-2"></ul>
+            </section>
+            
+            <section id="history" class="tool-content hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">Session History</h2>
+                    <button id="clear-history-btn" class="text-sm text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-500 transition-colors">Clear History</button>
+                </div>
+                <ul id="history-list" class="text-left divide-y divide-slate-200 dark:divide-slate-700 max-h-60 overflow-y-auto custom-scrollbar pr-2"></ul>
+            </section>
+        </main>
+
+        <footer class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+            <div id="ambient-sounds-player" class="flex items-center justify-center gap-4">
+                 <button data-sound="rain" class="sound-btn w-10 h-10 flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full text-slate-600 dark:text-slate-300 transition-colors btn-focus" title="Rain">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M15.707 8.707a1 1 0 00-1.414-1.414l-5 5a1 1 0 001.414 1.414l5-5zM5.707 8.707a1 1 0 00-1.414-1.414l-1 1a1 1 0 101.414 1.414l1-1zM11.707 4.707a1 1 0 00-1.414-1.414l-1 1a1 1 0 101.414 1.414l1-1zM14.293 11.293a1 1 0 00-1.414 1.414l1 1a1 1 0 101.414-1.414l-1-1zM.293 11.293a1 1 0 00-1.414 1.414l5 5a1 1 0 001.414-1.414l-5-5z" clip-rule="evenodd" /></svg>
+                 </button>
+                 <button data-sound="coffee" class="sound-btn w-10 h-10 flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full text-slate-600 dark:text-slate-300 transition-colors btn-focus" title="Coffee Shop">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /></svg>
+                 </button>
+                 <button data-sound="forest" class="sound-btn w-10 h-10 flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full text-slate-600 dark:text-slate-300 transition-colors btn-focus" title="Forest">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3a1 1 0 011 1v1h-2V4a1 1 0 011-1zM5 6a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1zM3 9a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM10 17a1 1 0 00-1 1h2a1 1 0 00-1-1zm-6-5a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1z"/></svg>
+                 </button>
+                 <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.5" class="w-24 ml-4 accent-blue-500">
+                 <audio id="rain-audio" loop src="https://www.soundjay.com/nature/rain-07.mp3"></audio>
+                 <audio id="coffee-audio" loop src="https://www.soundjay.com/ambience/sounds/coffee-shop-1.mp3"></audio>
+                 <audio id="forest-audio" loop src="https://www.soundjay.com/nature/forest-02.mp3"></audio>
+            </div>
+        </footer>
+    </div>
+    
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="modal-content w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 text-left">
+            <div class="flex justify-between items-center mb-4 pb-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Settings</h2>
+                <button id="close-modal-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-700">
+                    <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-2">AI Settings</h3>
+                    <label for="gemini-api-key-input" class="text-slate-600 dark:text-slate-300 text-sm">Gemini API Key</label>
+                    <input type="password" id="gemini-api-key-input" placeholder="Enter your API key" class="w-full mt-1 p-2 border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <p class="text-xs text-slate-400 mt-1">Get a free key from Google AI Studio. Your key is saved locally.</p>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 pt-4 border-t border-slate-200 dark:border-slate-700">Timer Durations (minutes)</h3>
+                <div class="flex items-center justify-between">
+                    <label for="pomo-time-input" class="text-slate-600 dark:text-slate-300">Pomodoro</label>
+                    <input type="number" id="pomo-time-input" min="1" class="w-24 p-2 text-center border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="short-break-time-input" class="text-slate-600 dark:text-slate-300">Short Break</label>
+                    <input type="number" id="short-break-time-input" min="1" class="w-24 p-2 text-center border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="long-break-time-input" class="text-slate-600 dark:text-slate-300">Long Break</label>
+                    <input type="number" id="long-break-time-input" min="1" class="w-24 p-2 text-center border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-700">
+                    <label for="daily-goal-input" class="text-slate-600 dark:text-slate-300">Daily Goal (sessions)</label>
+                    <input type="number" id="daily-goal-input" min="1" class="w-24 p-2 text-center border border-slate-300 dark:border-slate-600 bg-transparent rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="save-settings-btn" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-2 rounded-lg font-semibold shadow-md hover:shadow-lg hover:-translate-y-px transform transition-all duration-200 btn-focus">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai-plan-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="modal-content w-full max-w-lg bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 text-left">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010-1.414l3-3a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0zm8 8a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414l3 3a1 1 0 010 1.414z" clip-rule="evenodd" /></svg>
+                    Your Next Focus Session
+                </h2>
+                <button id="close-ai-plan-btn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div id="ai-plan-content" class="prose prose-slate dark:prose-invert max-w-none">
+                <p class="text-center text-slate-500">Generating your study plan...</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-xl translate-x-[120%] transform transition-transform duration-500">Settings Saved!</div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        let pomodoroModes = { pomodoro: 25 * 60, short: 5 * 60, long: 15 * 60 };
+        let currentPomoMode = 'pomodoro';
+        let pomoTimeLeft = pomodoroModes.pomodoro;
+        let pomoInterval;
+        let pomoCycles = 0;
+        let history = [];
+        let dailyGoal = 4;
+        let dailyProgress = 0;
+        let geminiApiKey = '';
+
+        const appContainer = document.getElementById('app-container');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const toolContents = document.querySelectorAll('.tool-content');
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo-btn');
+        const todoList = document.getElementById('todo-list');
+        const pomodoroDisplay = document.getElementById('pomodoro-display');
+        const countdownDisplay = document.getElementById('countdown-display');
+        const cdMinutesInput = document.getElementById('cd-minutes');
+        const cdSecondsInput = document.getElementById('cd-seconds');
+        const stopwatchDisplay = document.getElementById('stopwatch-display');
+        const lapList = document.getElementById('lap-list');
+        const historyList = document.getElementById('history-list');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        const pomoTimeInput = document.getElementById('pomo-time-input');
+        const shortBreakTimeInput = document.getElementById('short-break-time-input');
+        const longBreakTimeInput = document.getElementById('long-break-time-input');
+        const dailyGoalInput = document.getElementById('daily-goal-input');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        const themeIconLight = document.getElementById('theme-icon-light');
+        const themeIconDark = document.getElementById('theme-icon-dark');
+        const geminiApiKeyInput = document.getElementById('gemini-api-key-input');
+        const planSessionBtn = document.getElementById('plan-session-btn');
+        const aiPlanModal = document.getElementById('ai-plan-modal');
+        const closeAiPlanBtn = document.getElementById('close-ai-plan-btn');
+        const aiPlanContent = document.getElementById('ai-plan-content');
+
+        function saveData() {
+            const dataToSave = {
+                tasks: [],
+                cycles: pomoCycles,
+                history: history,
+                pomodoroTimes: { 
+                    pomodoro: pomodoroModes.pomodoro / 60,
+                    short: pomodoroModes.short / 60,
+                    long: pomodoroModes.long / 60
+                },
+                dailyGoal: dailyGoal,
+                dailyProgress: dailyProgress,
+                lastSessionDate: new Date().toISOString().split('T')[0]
+            };
+            document.querySelectorAll('#todo-list li.task-item').forEach(li => {
+                 dataToSave.tasks.push({ 
+                    text: li.querySelector('span').textContent, 
+                    completed: li.classList.contains('completed') 
+                });
+            });
+            localStorage.setItem('studyZoneData', JSON.stringify(dataToSave));
+        }
+
+        function loadData() {
+            const data = JSON.parse(localStorage.getItem('studyZoneData'));
+            geminiApiKey = localStorage.getItem('geminiApiKey') || '';
+
+            if (data) {
+                const today = new Date().toISOString().split('T')[0];
+                if(data.lastSessionDate !== today) { dailyProgress = 0; } 
+                else { dailyProgress = data.dailyProgress || 0; }
+                
+                dailyGoal = data.dailyGoal || 4;
+                if (data.tasks) data.tasks.forEach(task => addTask(task.text, task.completed));
+                pomoCycles = data.cycles || 0;
+                document.getElementById('pomodoro-cycle-count').textContent = pomoCycles;
+                history = data.history || [];
+                if (data.pomodoroTimes) {
+                    pomodoroModes.pomodoro = data.pomodoroTimes.pomodoro * 60;
+                    pomodoroModes.short = data.pomodoroTimes.short * 60;
+                    pomodoroModes.long = data.pomodoroTimes.long * 60;
+                }
+            }
+            updateGoalUI(); renderHistory(); resetPomodoro();
+        }
+
+        async function callGeminiAPI(prompt, isJson = false) {
+            if (!geminiApiKey) { showToast("Please add your Gemini API key in settings.", "error"); return null; }
+            const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${geminiApiKey}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            if (isJson) { payload.generationConfig = { responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: { type: "STRING" } } }; }
+            try {
+                const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) { const error = await response.json(); console.error("Gemini API Error:", error); showToast(`API Error: ${error.error.message}`, "error"); return null; }
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text;
+            } catch (error) { console.error("Network or other error:", error); showToast("Network error. Could not reach Gemini API.", "error"); return null; }
+        }
+
+        async function breakdownTask(taskElement, taskText, button) {
+            button.disabled = true; button.innerHTML = `<span class="loader"></span>`;
+            const prompt = `You are a productivity assistant. Break down the following high-level task for a student into a short list of 2-4 actionable sub-tasks. Be concise. Respond with a JSON array of strings, where each string is a sub-task. Do not add any preamble. Task: "${taskText}"`;
+            const result = await callGeminiAPI(prompt, true);
+            if (result) {
+                try {
+                    const subtasks = JSON.parse(result);
+                    button.remove();
+                    subtasks.reverse().forEach(subtaskText => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-700/70 subtask';
+                        li.innerHTML = `<input type="checkbox" class="h-4 w-4 rounded border-gray-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer bg-transparent"><span class="ml-4">${subtaskText}</span>`;
+                        taskElement.after(li);
+                    });
+                } catch (e) { showToast("Failed to parse AI subtasks.", "error"); button.innerHTML = `✨`; }
+            } else { button.innerHTML = `✨`; }
+            button.disabled = false;
+        }
+
+        planSessionBtn.addEventListener('click', async () => {
+            const tasks = Array.from(document.querySelectorAll('#todo-list li.task-item:not(.completed) span')).map(span => span.textContent);
+            if (tasks.length === 0) { showToast("Add some tasks to your to-do list first!", "info"); return; }
+            aiPlanContent.innerHTML = `<p class="text-center text-slate-500">✨ Generating your study plan...</p>`;
+            aiPlanModal.classList.remove('hidden');
+            const prompt = `You are an expert study coach. Based on the following to-do list for a student, suggest a realistic and focused plan for a single 25-minute study session (a Pomodoro). Be encouraging and specific. Keep the response to a short, actionable paragraph. Format your response in simple HTML. To-do list: \n- ${tasks.join("\n- ")}`;
+            const result = await callGeminiAPI(prompt);
+            if (result) { aiPlanContent.innerHTML = result; } 
+            else { aiPlanContent.innerHTML = `<p class="text-center text-red-500">Could not generate a plan. Please check your API key and try again.</p>`; }
+        });
+        closeAiPlanBtn.addEventListener('click', () => aiPlanModal.classList.add('hidden'));
+
+        function updateGoalUI() {
+            const goalText = document.getElementById('goal-text');
+            const goalProgress = document.getElementById('goal-progress');
+            goalText.textContent = `${dailyProgress} / ${dailyGoal} sessions`;
+            const progressPercentage = (dailyProgress / dailyGoal) * 100;
+            goalProgress.style.width = `${Math.min(progressPercentage, 100)}%`;
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                navButtons.forEach(btn => {
+                    btn.classList.remove('active', 'border-blue-500', 'text-blue-600', 'dark:text-blue-400');
+                    btn.classList.add('border-transparent', 'text-slate-500');
+                });
+                toolContents.forEach(content => content.classList.add('hidden'));
+
+                button.classList.add('active', 'border-blue-500', 'text-blue-600', 'dark:text-blue-400');
+                button.classList.remove('border-transparent', 'text-slate-500');
+                document.getElementById(button.dataset.target).classList.remove('hidden');
+            });
+        });
+
+        addTodoBtn.addEventListener('click', () => addTask());
+        todoInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask(); });
+        function addTask(taskText, isCompleted = false) {
+            const taskContent = typeof taskText === 'string' ? taskText : todoInput.value.trim();
+            if (taskContent === '') return;
+            const li = document.createElement('li');
+            li.className = 'task-item flex items-center p-4 transition-colors hover:bg-slate-100 dark:hover:bg-slate-700/70';
+            li.innerHTML = `<input type="checkbox" class="h-5 w-5 rounded border-gray-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 cursor-pointer bg-transparent"><span class="ml-4 text-slate-700 dark:text-slate-300">${taskContent}</span><button class="breakdown-btn ml-auto mr-2 text-slate-400 hover:text-purple-500 text-lg font-bold" title="✨ Break down task with AI">✨</button><button class="delete-btn text-slate-400 hover:text-red-500 text-2xl font-bold leading-none">&times;</button>`;
+            if (isCompleted) { li.classList.add('completed'); li.querySelector('input[type="checkbox"]').checked = true; }
+            li.querySelector('input[type="checkbox"]').addEventListener('change', () => { li.classList.toggle('completed'); saveData(); });
+            li.querySelector('.delete-btn').addEventListener('click', () => { li.remove(); saveData(); });
+            const breakdownBtn = li.querySelector('.breakdown-btn');
+            breakdownBtn.addEventListener('click', () => breakdownTask(li, taskContent, breakdownBtn));
+            todoList.appendChild(li);
+            if (typeof taskText !== 'string') { todoInput.value = ''; saveData(); }
+        }
+
+        document.querySelectorAll('.pomo-mode-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.pomo-mode-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-blue-500', 'text-white', 'shadow-md');
+                    b.classList.add('bg-slate-200', 'dark:bg-slate-700');
+                });
+                e.target.classList.add('active', 'bg-blue-500', 'text-white', 'shadow-md');
+                currentPomoMode = e.target.id.split('-')[2];
+                resetPomodoro();
+            });
+        });
+
+        function updatePomodoroDisplay() {
+            const minutes = Math.floor(pomoTimeLeft / 60); const seconds = pomoTimeLeft % 60;
+            pomodoroDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.title = `${pomodoroDisplay.textContent} - Study Zone`;
+        }
+
+        function onPomodoroSessionComplete() {
+            const modeText = currentPomoMode.charAt(0).toUpperCase() + currentPomoMode.slice(1);
+            addHistory(`${modeText} session finished`, `${pomodoroModes[currentPomoMode]/60} minutes`);
+            if (currentPomoMode === 'pomodoro') {
+                pomoCycles++;
+                dailyProgress++;
+                document.getElementById('pomodoro-cycle-count').textContent = pomoCycles;
+                updateGoalUI();
+                saveData();
+                document.getElementById(pomoCycles % 4 === 0 ? 'pomo-mode-long' : 'pomo-mode-short').click();
+            } else {
+                 document.getElementById('pomo-mode-pomodoro').click();
+            }
+        }
+
+        function startPomodoro() {
+            if (pomoInterval) return;
+            pomoInterval = setInterval(() => {
+                pomoTimeLeft--; updatePomodoroDisplay();
+                if (pomoTimeLeft < 0) { clearInterval(pomoInterval); pomoInterval = null; onPomodoroSessionComplete(); }
+            }, 1000);
+        }
+        function pausePomodoro() { clearInterval(pomoInterval); pomoInterval = null; }
+        function resetPomodoro() { pausePomodoro(); pomoTimeLeft = pomodoroModes[currentPomoMode]; updatePomodoroDisplay(); }
+        document.getElementById('pomodoro-start').onclick = startPomodoro;
+        document.getElementById('pomodoro-pause').onclick = pausePomodoro;
+        document.getElementById('pomodoro-reset').onclick = resetPomodoro;
+
+        let cdTimeLeft = 0; let cdInterval; let cdInitialTime = 0;
+        function updateCountdownDisplay() { const minutes = Math.floor(cdTimeLeft / 60); const seconds = cdTimeLeft % 60; countdownDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`; }
+        function startCountdown() {
+            if (cdInterval) return;
+            if (cdTimeLeft <= 0) {
+                const minutes = parseInt(cdMinutesInput.value) || 0; const seconds = parseInt(cdSecondsInput.value) || 0;
+                cdInitialTime = (minutes * 60) + seconds; cdTimeLeft = cdInitialTime;
+            }
+            if (cdTimeLeft <= 0) return;
+            cdInterval = setInterval(() => {
+                cdTimeLeft--; updateCountdownDisplay();
+                if (cdTimeLeft < 0) {
+                    clearInterval(cdInterval); cdInterval = null; const initialMinutes = Math.floor(cdInitialTime / 60); const initialSeconds = cdInitialTime % 60;
+                    addHistory('Countdown finished', `${initialMinutes}m ${initialSeconds}s`);
+                }
+            }, 1000);
+        }
+        function pauseCountdown() { clearInterval(cdInterval); cdInterval = null; }
+        function resetCountdown() { pauseCountdown(); cdTimeLeft = 0; cdMinutesInput.value = ''; cdSecondsInput.value = ''; updateCountdownDisplay(); }
+        document.getElementById('countdown-start').onclick = startCountdown;
+        document.getElementById('countdown-pause').onclick = pauseCountdown;
+        document.getElementById('countdown-reset').onclick = resetCountdown;
+
+        let stopwatchInterval; let stopwatchTime = 0; let laps = [];
+        function formatStopwatchTime(time) { const hundredths = time % 100; const seconds = Math.floor(time / 100) % 60; const minutes = Math.floor(time / 6000); return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}:${hundredths.toString().padStart(2, '0')}`; }
+        function updateStopwatchDisplay() { stopwatchDisplay.textContent = formatStopwatchTime(stopwatchTime); }
+        function startStopwatch() { if (stopwatchInterval) return; stopwatchInterval = setInterval(() => { stopwatchTime++; updateStopwatchDisplay(); }, 10); }
+        function stopStopwatch() { clearInterval(stopwatchInterval); stopwatchInterval = null; }
+        function lapStopwatch() { if (!stopwatchInterval) return; laps.push(stopwatchTime); renderLaps(); }
+        function resetStopwatch() { stopStopwatch(); stopwatchTime = 0; laps = []; updateStopwatchDisplay(); renderLaps(); }
+        function renderLaps() {
+            lapList.innerHTML = '';
+            laps.forEach((lap, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center p-2'; if (index % 2 === 0) li.classList.add('bg-slate-50/50', 'dark:bg-slate-800/30');
+                li.innerHTML = `<span>Lap ${index + 1}</span><span class="font-mono">${formatStopwatchTime(lap)}</span>`; lapList.appendChild(li);
+            });
+        }
+        document.getElementById('stopwatch-start').onclick = startStopwatch;
+        document.getElementById('stopwatch-lap').onclick = lapStopwatch;
+        document.getElementById('stopwatch-stop').onclick = stopStopwatch;
+        document.getElementById('stopwatch-reset').onclick = resetStopwatch;
+
+        function addHistory(title, detail) { const entry = { title, detail, time: new Date().toLocaleTimeString() }; history.unshift(entry); if (history.length > 50) history.pop(); renderHistory(); saveData(); }
+        function renderHistory() {
+            historyList.innerHTML = '';
+            if (history.length === 0) { historyList.innerHTML = `<li class="p-4 text-center text-slate-500 dark:text-slate-400">No history yet.</li>`; return; }
+            history.forEach((entry, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center p-3'; if (index % 2 === 0) li.classList.add('bg-slate-50/50', 'dark:bg-slate-800/30');
+                li.innerHTML = `<div><p class="font-semibold">${entry.title}</p><p class="text-sm text-slate-500 dark:text-slate-400">${entry.detail}</p></div><p class="text-sm text-slate-500 dark:text-slate-400 font-mono">${entry.time}</p>`;
+                historyList.appendChild(li);
+            });
+        }
+        clearHistoryBtn.addEventListener('click', () => { if (confirm("Are you sure you want to clear all history?")) { history = []; renderHistory(); saveData(); }});
+        
+        settingsBtn.addEventListener('click', () => {
+            pomoTimeInput.value = pomodoroModes.pomodoro / 60;
+            shortBreakTimeInput.value = pomodoroModes.short / 60;
+            longBreakTimeInput.value = pomodoroModes.long / 60;
+            dailyGoalInput.value = dailyGoal;
+            geminiApiKeyInput.value = geminiApiKey;
+            settingsModal.classList.remove('hidden');
+        });
+        closeModalBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+        saveSettingsBtn.addEventListener('click', () => {
+            pomodoroModes.pomodoro = (parseInt(pomoTimeInput.value) || 25) * 60;
+            pomodoroModes.short = (parseInt(shortBreakTimeInput.value) || 5) * 60;
+            pomodoroModes.long = (parseInt(longBreakTimeInput.value) || 15) * 60;
+            dailyGoal = parseInt(dailyGoalInput.value) || 4;
+            geminiApiKey = geminiApiKeyInput.value.trim();
+            localStorage.setItem('geminiApiKey', geminiApiKey);
+            saveData(); resetPomodoro(); updateGoalUI(); settingsModal.classList.add('hidden');
+            showToast("Settings Saved!");
+        });
+        
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('bg-green-500', 'bg-red-500', 'bg-blue-500');
+            if (type === 'error') { toast.classList.add('bg-red-500'); }
+            else if (type === 'info') { toast.classList.add('bg-blue-500'); }
+            else { toast.classList.add('bg-green-500'); }
+            toast.classList.remove('translate-x-[120%]');
+            setTimeout(() => { toast.classList.add('translate-x-[120%]'); }, 3000);
+        }
+        
+        const soundButtons = document.querySelectorAll('.sound-btn');
+        const audioElements = { rain: document.getElementById('rain-audio'), coffee: document.getElementById('coffee-audio'), forest: document.getElementById('forest-audio') };
+        let currentSound = null;
+        soundButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const sound = button.dataset.sound;
+                if (currentSound === sound) { audioElements[sound].pause(); currentSound = null; button.classList.remove('bg-blue-500', 'text-white'); } 
+                else {
+                    Object.values(audioElements).forEach(audio => audio.pause()); soundButtons.forEach(btn => btn.classList.remove('bg-blue-500', 'text-white'));
+                    audioElements[sound].play(); currentSound = sound; button.classList.add('bg-blue-500', 'text-white');
+                }
+            });
+        });
+        document.getElementById('volume-slider').addEventListener('input', (e) => { Object.values(audioElements).forEach(audio => audio.volume = e.target.value); });
+        
+        const applyTheme = (isDark) => {
+            if (isDark) { document.documentElement.classList.add('dark'); themeIconLight.classList.add('hidden'); themeIconDark.classList.remove('hidden'); }
+            else { document.documentElement.classList.remove('dark'); themeIconLight.classList.remove('hidden'); themeIconDark.classList.add('hidden'); }
+        };
+        darkModeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('studyZoneTheme', isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        });
+        const savedTheme = localStorage.getItem('studyZoneTheme');
+        applyTheme(savedTheme === 'dark');
+
+        loadData();
+    });
+    </script>
+</body>
+</html>
+
